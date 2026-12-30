@@ -191,6 +191,7 @@ const VIEW_BY_MODE = {
 
 function setMode(mode) {
   state.mode = mode;
+  document.body.dataset.mode = mode;
   els.viewfinder.dataset.mode = mode;
   const visible = VIEW_BY_MODE[mode];
   els.viewIdle.hidden = visible !== 'view-idle';
@@ -807,36 +808,36 @@ function updateLiveUI(now, force) {
 
   if (state.previewMeta) {
     title = state.previewMeta.name;
-    sub = '文件信息已还原，请保持二维码在取景框内，直至全部数据块接收完成。';
-    note = '喷泉码会自动补齐镜头漏掉的帧，偶尔晃动或失焦无需重扫。';
+    sub = '文件名已还原，请让二维码继续留在取景框内。';
+    note = '喷泉码会自动补齐遗漏的帧，偶有晃动无需重扫。';
   } else if (locked) {
     title = decoder ? '正在还原文件…' : '已识别光码，正在解析…';
     sub = decoder && resolved === 0
-      ? '已捕获 ' + decoder.uniqueFrames + ' 帧，正在等待第一组可独立还原的数据块。'
+      ? '已捕获 ' + decoder.uniqueFrames + ' 帧，正在等待首批数据块还原。'
       : '二维码信号稳定，更多数据块正在抵达。';
     note = decoder && resolved === 0
-      ? '喷泉码正在收集彼此独立的方程，首批数据块还原后进度会快速增长。'
-      : '喷泉码会自动补齐镜头漏掉的帧，偶尔晃动或失焦无需重扫。';
+      ? '正在收集独立的数据方程，首批还原后进度会明显加快。'
+      : '喷泉码会自动补齐遗漏的帧，偶有晃动无需重扫。';
   } else if (invalidRecent) {
     title = decoder ? '正在等待有效的下一帧' : '二维码帧未通过校验';
-    sub = '请调整手机与屏幕的距离，让二维码清晰、完整地落在取景框内。';
-    note = '显示的是兼容的 DOT2 信号，但这一帧数据校验失败，通常是反光、模糊或拍到切换瞬间造成的。';
+    sub = '请调整距离与光线，让二维码清晰完整地入镜。';
+    note = '这一帧校验失败，通常是反光、模糊或恰好拍到切换瞬间。';
   } else if (unrelatedRecent) {
     title = decoder ? '请切回发送端的动态二维码' : '这个二维码不是传输信号';
-    sub = '本页只接收发送端扩展生成的 DOT2 动态帧；普通网址二维码无法还原文件。';
-    note = '请确认发送端显示的是正在流动的二维码，并将它完整放入取景框。';
+    sub = '普通二维码无法还原文件，请对准发送端的动态光码。';
+    note = '只有发送端扩展生成的流动光码，才包含可还原的文件数据。';
   } else if (state.lastValidAt > 0) {
     title = decoder ? '信号暂时中断' : '等待光码重新出现';
-    sub = '进度已为你保留。请重新对准发送端的二维码，保持画面稳定。';
-    note = '无需重新开始，已还原的数据块仍然保存在当前页面内存中。';
+    sub = '进度已保留，请重新对准发送端的动态二维码。';
+    note = '无需重新开始，已还原的数据块仍保存在本机内存中。';
   } else if (cameraAge > 6500) {
     title = '还没有识别到光码';
-    sub = '让二维码尽量占满取景框，避开反光与强光直射；也可以适当调高屏幕亮度。';
-    note = '识别较慢时，可在发送端把 bytes / frame 调低到 1465 或 1000，二维码会更稀疏、更容易识别。';
+    sub = '让二维码占满取景框，避开反光并适当调高屏幕亮度。';
+    note = '若仍难识别，可在发送端把每帧字节数调低到 1465 或 1000。';
   } else {
     title = '等待光码出现';
-    sub = '将发送端屏幕上的动态二维码放入取景框，保持画面稳定。';
-    note = '画面只在本机处理；当二维码完整入镜后会自动开始还原。';
+    sub = '将发送端屏幕上的动态二维码放入取景框，保持稳定。';
+    note = '画面只在本机处理，二维码完整入镜后会自动开始还原。';
   }
 
   setText(els.scanTitle, title);

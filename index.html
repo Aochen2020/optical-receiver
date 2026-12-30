@@ -156,7 +156,18 @@
             <span class="session-chip" id="session-chip" hidden>会话 <b id="session-id"></b></span>
           </div>
 
-          <div class="scan-hero">
+          <!-- Prompt block: sits above the viewfinder on phones, beside the ring on desktop. -->
+          <div class="scan-summary">
+            <div class="scan-live-row">
+              <span class="live-dot" id="live-dot"></span>
+              <span id="scan-status">相机待命</span>
+            </div>
+            <h2 id="scan-title">正在寻找光码</h2>
+            <p id="scan-sub">将发送端屏幕上的动态二维码放入取景框，保持画面稳定。</p>
+          </div>
+
+          <!-- Progress deck: everything here sits below the full-width viewfinder on phones. -->
+          <div class="scan-dashboard">
             <div class="progress-ring" id="progress-ring" role="img" aria-label="还原进度">
               <svg viewBox="0 0 160 160" aria-hidden="true">
                 <defs>
@@ -173,40 +184,35 @@
                 <span class="ring-caption">已还原</span>
               </div>
             </div>
-            <div class="scan-summary">
-              <div class="scan-live-row">
-                <span class="live-dot" id="live-dot"></span>
-                <span id="scan-status">相机待命</span>
+
+            <div class="stat-grid">
+              <div class="stat">
+                <span class="stat-label">已还原数据块</span>
+                <span class="stat-value"><b id="stat-blocks">0</b><small id="stat-k">/ —</small></span>
               </div>
-              <h2 id="scan-title">正在寻找光码</h2>
-              <p id="scan-sub">将动态二维码放入左侧取景框，保持画面稳定。</p>
+              <div class="stat">
+                <span class="stat-label">有效帧</span>
+                <span class="stat-value"><b id="stat-frames">0</b><small>帧</small></span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">已用时</span>
+                <span class="stat-value"><b id="stat-time">00:00</b></span>
+              </div>
             </div>
-          </div>
 
-          <div class="stat-grid">
-            <div class="stat">
-              <span class="stat-label">已还原数据块</span>
-              <span class="stat-value"><b id="stat-blocks">0</b><small id="stat-k">/ —</small></span>
+            <div class="progress-note">
+              <span class="note-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5c4-8.5 12-8.5 16 0"/><path d="M7.5 17.2c2.8-4.9 6.2-4.9 9 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+              <span id="progress-note-text">数据块正在陆续抵达，进度会随还原实时增长。</span>
             </div>
-            <div class="stat">
-              <span class="stat-label">有效帧</span>
-              <span class="stat-value"><b id="stat-frames">0</b><small>帧</small></span>
-            </div>
-            <div class="stat">
-              <span class="stat-label">已用时</span>
-              <span class="stat-value"><b id="stat-time">00:00</b></span>
-            </div>
-          </div>
 
-          <div class="progress-note">
-            <span class="note-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5c4-8.5 12-8.5 16 0"/><path d="M7.5 17.2c2.8-4.9 6.2-4.9 9 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg></span>
-            <span id="progress-note-text">数据块正在陆续抵达，进度会随还原实时增长。</span>
+            <div class="scan-actions">
+              <button class="btn btn-quiet" id="cancel-btn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>
+                <span>停止并返回</span>
+              </button>
+            </div>
+            <p class="privacy-line"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>解码只发生在本机，文件不会上传。</p>
           </div>
-
-          <div class="scan-actions">
-            <button class="btn btn-quiet" id="cancel-btn" type="button">停止并返回</button>
-          </div>
-          <p class="privacy-line"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>解码只发生在本机，文件不会上传。</p>
         </div>
 
         <div class="panel-view view-success" id="view-success" hidden>

@@ -1313,3 +1313,479 @@ button:focus-visible, a:focus-visible {
   }
   .scan-line { display: none; }
 }
+
+/* ==========================================================================
+   Scanner workspace — desktop default
+   Prompt + circular gauge + status share the top row of the side panel.
+   The markup also allows phones to pull the same pieces apart into a
+   single vertical column with the viewfinder on its own row.
+   ========================================================================== */
+
+.view-scan {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: center;
+}
+
+.view-scan .scan-head { grid-column: 1 / -1; grid-row: 1; }
+.view-scan .progress-ring { grid-column: 1; grid-row: 2; align-self: center; }
+.view-scan .scan-summary { grid-column: 2; grid-row: 2; align-self: center; }
+.view-scan .scan-dashboard { display: contents; }
+.view-scan .stat-grid { grid-column: 1 / -1; grid-row: 3; }
+.view-scan .progress-note { grid-column: 1 / -1; grid-row: 4; }
+.view-scan .scan-actions { grid-column: 1 / -1; grid-row: 5; }
+.view-scan .privacy-line { grid-column: 1 / -1; grid-row: 6; }
+
+.view-scan .scan-actions .btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.78;
+}
+
+.viewfinder-shell { transition: box-shadow 0.45s ease; }
+
+.viewfinder-shell:has(.viewfinder.is-locked) {
+  box-shadow:
+    0 40px 90px -28px rgba(0, 0, 0, 0.88),
+    0 0 70px -24px rgba(98, 230, 197, 0.38),
+    0 12px 34px -16px rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================================
+   Phone scanner — focused, vertical composition
+   Top:    live signal pill, filename / instruction title, one-line hint
+   Middle: viewfinder ALONE on its row, as wide as the screen allows
+   Bottom: compact glass progress deck (gauge + live readings + guidance)
+   ========================================================================== */
+
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+  body[data-mode="starting"] .layout,
+  body[data-mode="scanning"] .layout,
+  body[data-mode="verifying"] .layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 2px 10px calc(22px + env(safe-area-inset-bottom, 0px));
+    gap: 0;
+  }
+
+  /* Let the three scan groups become siblings so the frame can sit between
+     the prompt (above) and the dashboard (below). Other modes keep their cards. */
+  body[data-mode="starting"] .visual,
+  body[data-mode="scanning"] .visual,
+  body[data-mode="verifying"] .visual,
+  body[data-mode="starting"] .panel,
+  body[data-mode="scanning"] .panel,
+  body[data-mode="verifying"] .panel,
+  body[data-mode="starting"] .panel-card,
+  body[data-mode="scanning"] .panel-card,
+  body[data-mode="verifying"] .panel-card,
+  body[data-mode="starting"] .view-scan,
+  body[data-mode="scanning"] .view-scan,
+  body[data-mode="verifying"] .view-scan {
+    display: contents;
+    animation: none;
+  }
+
+  body[data-mode="starting"] .topbar,
+  body[data-mode="scanning"] .topbar,
+  body[data-mode="verifying"] .topbar {
+    padding-top: 14px;
+    padding-bottom: 8px;
+  }
+
+  /* ---------- Above the frame ---------- */
+
+  body[data-mode="starting"] .scan-head,
+  body[data-mode="scanning"] .scan-head,
+  body[data-mode="verifying"] .scan-head { display: none; }
+
+  body[data-mode="starting"] .scan-summary,
+  body[data-mode="scanning"] .scan-summary,
+  body[data-mode="verifying"] .scan-summary {
+    order: 1;
+    align-self: stretch;
+    min-width: 0;
+    padding: 1px 8px 14px;
+    text-align: center;
+  }
+
+  body[data-mode="starting"] .scan-live-row,
+  body[data-mode="scanning"] .scan-live-row,
+  body[data-mode="verifying"] .scan-live-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 14px 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 180, 84, 0.2);
+    background: rgba(255, 180, 84, 0.075);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 8px 22px -16px rgba(255, 170, 70, 0.55);
+    color: var(--amber-light);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.065em;
+    transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  body[data-mode="scanning"] .scan-live-row:has(.live-dot.is-ok),
+  body[data-mode="verifying"] .scan-live-row {
+    color: #b9f5e7;
+    border-color: rgba(98, 230, 197, 0.23);
+    background: rgba(98, 230, 197, 0.075);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 8px 22px -16px rgba(98, 230, 197, 0.5);
+  }
+
+  body[data-mode="scanning"] .scan-live-row:has(.live-dot.is-warn) {
+    color: #ffc2bc;
+    border-color: rgba(255, 147, 137, 0.26);
+    background: rgba(255, 147, 137, 0.075);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 8px 22px -16px rgba(255, 147, 137, 0.45);
+  }
+
+  body[data-mode="starting"] .scan-summary h2,
+  body[data-mode="scanning"] .scan-summary h2,
+  body[data-mode="verifying"] .scan-summary h2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    max-width: 18em;
+    margin: 11px auto 0;
+    color: #fbf8f1;
+    font-size: clamp(1.45rem, 5.9vw, 1.86rem);
+    font-weight: 720;
+    line-height: 1.32;
+    letter-spacing: -0.022em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    text-shadow: 0 3px 22px rgba(0, 0, 0, 0.28);
+  }
+
+  body[data-mode="starting"] .scan-summary p,
+  body[data-mode="scanning"] .scan-summary p,
+  body[data-mode="verifying"] .scan-summary p {
+    max-width: 100%;
+    margin: 8px auto 0;
+    color: #9fb2c4;
+    font-size: 13px;
+    line-height: 1.72;
+    letter-spacing: 0.005em;
+    text-wrap: balance;
+  }
+
+  /* ---------- The viewfinder: one full, unobstructed row ---------- */
+
+  body[data-mode="starting"] .viewfinder-shell,
+  body[data-mode="scanning"] .viewfinder-shell,
+  body[data-mode="verifying"] .viewfinder-shell {
+    order: 2;
+    align-self: stretch;
+    width: 100%;
+    margin: 0;
+    border-radius: 31px;
+    background: linear-gradient(145deg, rgba(255, 196, 118, 0.6), rgba(255, 255, 255, 0.12) 27%, rgba(255, 255, 255, 0.055) 66%, rgba(98, 230, 197, 0.34));
+    box-shadow:
+      0 34px 74px -28px rgba(0, 0, 0, 0.92),
+      0 18px 38px -22px rgba(0, 0, 0, 0.7),
+      0 0 64px -28px rgba(255, 176, 84, 0.46);
+  }
+
+  body[data-mode="starting"] .viewfinder,
+  body[data-mode="scanning"] .viewfinder,
+  body[data-mode="verifying"] .viewfinder { border-radius: 30px; }
+
+  /* The status is already shown above the frame; keep the glass clean. */
+  body[data-mode="starting"] .signal-chip,
+  body[data-mode="scanning"] .signal-chip,
+  body[data-mode="verifying"] .signal-chip,
+  body[data-mode="starting"] .viewfinder-foot,
+  body[data-mode="scanning"] .viewfinder-foot,
+  body[data-mode="verifying"] .viewfinder-foot { display: none; }
+
+  body[data-mode="scanning"] .viewfinder .corner { width: 42px; height: 42px; }
+
+  body[data-mode="starting"] .viewfinder-tools,
+  body[data-mode="scanning"] .viewfinder-tools,
+  body[data-mode="verifying"] .viewfinder-tools { top: 15px; right: 15px; }
+
+  body[data-mode="scanning"] .tool-btn {
+    width: 41px;
+    height: 41px;
+    background: rgba(4, 12, 18, 0.6);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* ---------- Below the frame: compact instrument deck ---------- */
+
+  body[data-mode="starting"] .scan-dashboard,
+  body[data-mode="scanning"] .scan-dashboard,
+  body[data-mode="verifying"] .scan-dashboard {
+    order: 3;
+    position: relative;
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 9px;
+    align-items: center;
+    align-self: stretch;
+    margin-top: 14px;
+    padding: 15px 14px 13px;
+    overflow: hidden;
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background:
+      radial-gradient(120% 100% at 0% 0%, rgba(46, 74, 95, 0.28) 0%, transparent 55%),
+      linear-gradient(155deg, rgba(19, 37, 52, 0.93) 0%, rgba(12, 26, 39, 0.94) 50%, rgba(8, 20, 31, 0.96) 100%);
+    box-shadow:
+      0 28px 64px -32px rgba(0, 0, 0, 0.86),
+      inset 0 1px 0 rgba(255, 255, 255, 0.085);
+    -webkit-backdrop-filter: blur(20px) saturate(125%);
+    backdrop-filter: blur(20px) saturate(125%);
+  }
+
+  body[data-mode="starting"] .scan-dashboard::before,
+  body[data-mode="scanning"] .scan-dashboard::before,
+  body[data-mode="verifying"] .scan-dashboard::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 28px;
+    right: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 190, 110, 0.68) 34%, rgba(98, 230, 197, 0.38) 66%, transparent);
+    pointer-events: none;
+  }
+
+  body[data-mode="starting"] .scan-dashboard > .progress-ring,
+  body[data-mode="scanning"] .scan-dashboard > .progress-ring,
+  body[data-mode="verifying"] .scan-dashboard > .progress-ring {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    align-self: center;
+    width: 116px;
+    height: 116px;
+  }
+
+  .scan-dashboard .ring-track,
+  .scan-dashboard .ring-value { stroke-width: 9.5; }
+
+  .scan-dashboard .ring-number { font-size: 34px; letter-spacing: -0.06em; }
+  .scan-dashboard .ring-number small { font-size: 13px; margin-left: 1px; }
+  .scan-dashboard .ring-caption { margin-top: 1px; font-size: 10px; letter-spacing: 0.13em; padding-left: 0.13em; }
+
+  body[data-mode="starting"] .scan-dashboard > .stat-grid,
+  body[data-mode="scanning"] .scan-dashboard > .stat-grid,
+  body[data-mode="verifying"] .scan-dashboard > .stat-grid {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    width: 100%;
+    margin: 0;
+  }
+
+  .scan-dashboard .stat {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 0;
+    padding: 6px 9px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.034);
+  }
+
+  .scan-dashboard .stat-label {
+    overflow: hidden;
+    color: #8399ac;
+    font-size: clamp(10.5px, 2.9vw, 11.5px);
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+    text-overflow: ellipsis;
+  }
+
+  .scan-dashboard .stat-value { flex: none; gap: 2px; justify-content: flex-end; }
+  .scan-dashboard .stat-value b { font-size: clamp(14.5px, 4vw, 15.8px); line-height: 1.35; letter-spacing: -0.03em; }
+  .scan-dashboard .stat-value small { font-size: 10px; color: #8298ab; }
+
+  body[data-mode="starting"] .scan-dashboard > .progress-note,
+  body[data-mode="scanning"] .scan-dashboard > .progress-note,
+  body[data-mode="verifying"] .scan-dashboard > .progress-note {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-items: flex-start;
+    margin: 0;
+    padding: 9px 11px;
+    gap: 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 180, 84, 0.11);
+    background: rgba(255, 180, 84, 0.048);
+    color: #cabca5;
+    font-size: 11.8px;
+    line-height: 1.66;
+  }
+
+  .scan-dashboard .note-icon { width: 15px; height: 15px; margin-top: 2px; }
+
+  body[data-mode="starting"] .scan-dashboard > .scan-actions,
+  body[data-mode="scanning"] .scan-dashboard > .scan-actions,
+  body[data-mode="verifying"] .scan-dashboard > .scan-actions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin: 0;
+  }
+
+  .scan-dashboard .scan-actions .btn-quiet {
+    flex: 1;
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 16px;
+    gap: 7px;
+    border-radius: 13px;
+    border-color: rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.04);
+    color: #c7d4df;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+  }
+
+  .scan-dashboard .scan-actions .btn-quiet svg { width: 13px; height: 13px; opacity: 0.68; }
+
+  body[data-mode="starting"] .scan-dashboard > .privacy-line,
+  body[data-mode="scanning"] .scan-dashboard > .privacy-line,
+  body[data-mode="verifying"] .scan-dashboard > .privacy-line {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    color: #70879b;
+    font-size: 10.5px;
+    line-height: 1.55;
+    letter-spacing: 0.03em;
+  }
+
+  .scan-dashboard .privacy-line svg { width: 12.5px; height: 12.5px; }
+}
+
+/* Compact-phone tuning: keep the three readings readable beside the gauge. */
+@media (max-width: 374px) {
+  body[data-mode="starting"] .scan-dashboard,
+  body[data-mode="scanning"] .scan-dashboard,
+  body[data-mode="verifying"] .scan-dashboard {
+    grid-template-columns: 110px minmax(0, 1fr);
+    column-gap: 10px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  body[data-mode="starting"] .scan-dashboard > .progress-ring,
+  body[data-mode="scanning"] .scan-dashboard > .progress-ring,
+  body[data-mode="verifying"] .scan-dashboard > .progress-ring {
+    width: 108px;
+    height: 108px;
+  }
+
+  .scan-dashboard .ring-number { font-size: 31px; }
+  body[data-mode="scanning"] .scan-summary h2 { font-size: 1.4rem; }
+}
+
+/* Short landscape phones: hide the global masthead while focusing, put the
+   live pill and title on one compact line above the frame, and size the
+   dedicated frame row by the available screen height. The progress deck
+   follows below and can be scrolled into view. */
+@media (max-width: 1024px) and (orientation: landscape) and (max-height: 560px),
+       (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+  body[data-mode="starting"] .topbar,
+  body[data-mode="scanning"] .topbar,
+  body[data-mode="verifying"] .topbar { display: none; }
+
+  body[data-mode="starting"] .layout,
+  body[data-mode="scanning"] .layout,
+  body[data-mode="verifying"] .layout {
+    max-width: none;
+    padding: 7px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body[data-mode="starting"] .scan-summary,
+  body[data-mode="scanning"] .scan-summary,
+  body[data-mode="verifying"] .scan-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 8px 7px;
+    text-align: left;
+  }
+
+  body[data-mode="starting"] .scan-live-row,
+  body[data-mode="scanning"] .scan-live-row,
+  body[data-mode="verifying"] .scan-live-row {
+    flex: none;
+    padding: 5px 12px 5px 10px;
+    font-size: 11.5px;
+  }
+
+  body[data-mode="starting"] .scan-summary h2,
+  body[data-mode="scanning"] .scan-summary h2,
+  body[data-mode="verifying"] .scan-summary h2 {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    max-width: min(68vw, 26em);
+    margin: 0;
+    font-size: clamp(1.18rem, 3.1vw, 1.48rem);
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+  }
+
+  body[data-mode="starting"] .scan-summary p,
+  body[data-mode="scanning"] .scan-summary p,
+  body[data-mode="verifying"] .scan-summary p { display: none; }
+
+  body[data-mode="starting"] .viewfinder-shell,
+  body[data-mode="scanning"] .viewfinder-shell,
+  body[data-mode="verifying"] .viewfinder-shell {
+    align-self: center;
+    width: min(100%, calc(100vh - 62px));
+    width: min(100%, calc(100dvh - 62px));
+    max-width: calc(100vh - 62px);
+    max-width: calc(100dvh - 62px);
+    margin: 0 auto;
+    border-radius: 29px;
+  }
+
+  body[data-mode="starting"] .viewfinder,
+  body[data-mode="scanning"] .viewfinder,
+  body[data-mode="verifying"] .viewfinder { border-radius: 28px; }
+
+  body[data-mode="starting"] .scan-dashboard,
+  body[data-mode="scanning"] .scan-dashboard,
+  body[data-mode="verifying"] .scan-dashboard {
+    align-self: center;
+    width: 100%;
+    max-width: 540px;
+  }
+}
+
