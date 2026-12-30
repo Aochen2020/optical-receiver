@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071018" />
+  <meta name="description" content="光码接收站：直接在浏览器本地接收动态二维码中的文件。无需安装、无需上传，文件只留在你的设备上。" />
+  <title>光码接收站 · 本地扫码收文件</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/style.css" />
+  <script defer src="vendor/jsQR.js"></script>
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="grid-lines"></div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="光码接收站首页">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="11" fill="#ffb454" fill-opacity=".1" stroke="#ffb454" stroke-opacity=".45"/>
+        <path d="M11 18v-4.5A2.5 2.5 0 0 1 13.5 11H18M29 22v4.5a2.5 2.5 0 0 1-2.5 2.5H22" fill="none" stroke="#ffb454" stroke-width="2.2" stroke-linecap="round"/>
+        <rect x="15.5" y="15.5" width="9" height="9" rx="2.5" fill="#ffb454"/>
+      </svg>
+      <span class="brand-copy">
+        <span class="brand-name">光码接收站</span>
+        <span class="brand-en">LUMEN · OPTICAL RECEIVER</span>
+      </span>
+    </a>
+    <div class="privacy-pill" title="此页面不提供任何上传接口，所有解析都在当前浏览器内完成">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>
+      <span>本地解码</span>
+      <i></i>
+      <span>不上传</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="visual" aria-label="扫码取景区域">
+      <div class="viewfinder-shell">
+        <div class="viewfinder" id="viewfinder" data-mode="idle">
+          <video id="camera" playsinline muted autoplay aria-label="摄像头实时画面"></video>
+
+          <div class="idle-visual" aria-hidden="true">
+            <svg viewBox="0 0 240 240" fill="none">
+              <defs>
+                <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffb454" stop-opacity=".22"/>
+                  <stop offset="65%" stop-color="#ffb454" stop-opacity=".05"/>
+                  <stop offset="100%" stop-color="#ffb454" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="120" cy="120" r="118" fill="url(#halo)"/>
+              <circle cx="120" cy="120" r="99" stroke="rgba(255,255,255,.07)" stroke-width="1.5"/>
+              <g class="orbit">
+                <circle cx="120" cy="120" r="80" stroke="rgba(255,180,84,.6)" stroke-width="2" stroke-dasharray="2 11" stroke-linecap="round"/>
+                <circle cx="200" cy="120" r="4.5" fill="#62e6c5"/>
+              </g>
+              <g class="focus-brackets" stroke="#ffb454" stroke-width="3.5" stroke-linecap="round">
+                <path d="M57 85V68a10 10 0 0 1 10-10h17"/>
+                <path d="M183 85V68a10 10 0 0 0-10-10h-17"/>
+                <path d="M57 155v17a10 10 0 0 0 10 10h17"/>
+                <path d="M183 155v17a10 10 0 0 1-10 10h-17"/>
+              </g>
+              <g class="pixel-core">
+                <rect x="97" y="95" width="16" height="16" rx="4" fill="#ffb454"/>
+                <rect x="118" y="95" width="9" height="9" rx="2.5" fill="#ffb454" opacity=".5"/>
+                <rect x="132" y="108" width="16" height="16" rx="4" fill="#ffcf87"/>
+                <rect x="110" y="117" width="9" height="9" rx="2.5" fill="#ffb454" opacity=".75"/>
+                <rect x="93" y="124" width="9" height="9" rx="2.5" fill="#ffb454" opacity=".42"/>
+                <rect x="118" y="132" width="14" height="14" rx="4" fill="#ffb454" opacity=".9"/>
+                <rect x="138" y="132" width="8" height="8" rx="2.5" fill="#ffb454" opacity=".48"/>
+                <circle cx="111" cy="104" r="2.1" fill="#071018" opacity=".85"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="scan-frame" aria-hidden="true">
+            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+            <div class="scan-line"></div>
+          </div>
+
+          <div class="signal-chip" id="signal-chip" role="status">
+            <span class="signal-dot"></span>
+            <span id="signal-text">相机待命</span>
+          </div>
+
+          <div class="viewfinder-tools">
+            <button class="tool-btn" id="torch-btn" type="button" aria-label="打开补光灯" title="补光灯" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 5.5 13.2h5.2L10 21.5l8.5-11.2h-5.4L13 2.5Z"/></svg>
+            </button>
+            <button class="tool-btn" id="switch-btn" type="button" aria-label="切换摄像头" title="切换摄像头" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V7.5A2.5 2.5 0 0 1 6.5 5h7A2.5 2.5 0 0 1 16 7.5V9"/><rect x="3" y="9" width="14" height="10" rx="2.5"/><path d="M19.5 9.5a6 6 0 0 1 .3 8.2M21 21l-1.4-3.4-3.4 1.2"/></svg>
+            </button>
+          </div>
+
+          <div class="camera-placeholder-message" id="camera-placeholder-message" aria-hidden="true">
+            <span class="placeholder-beacon"><i></i><i></i><i></i></span>
+            <span>正在唤起摄像头…</span>
+          </div>
+
+          <div class="complete-visual" aria-hidden="true">
+            <div class="complete-rings"></div>
+            <div class="complete-badge">
+              <svg viewBox="0 0 64 64"><path d="M17.5 33.2 28 43.3l18.8-22"/></svg>
+            </div>
+            <span class="complete-caption">TRANSFER COMPLETE</span>
+          </div>
+        </div>
+      </div>
+      <div class="viewfinder-foot">
+        <span class="foot-left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.8 6v5.4c0 4.4 3 8 7.2 9.6 4.2-1.6 7.2-5.2 7.2-9.6V6L12 3Z"/><path d="m8.8 12.1 2.2 2.2 4.2-4.5"/></svg>
+          <span id="camera-footnote">摄像头只在你点击后开启</span>
+        </span>
+        <span class="foot-proto">DOT2 <i>·</i> DOF2</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="传输面板">
+      <div class="panel-card">
+
+        <div class="panel-view view-idle" id="view-idle">
+          <p class="eyebrow"><span></span>RECEIVER <i>/</i> 本地解码</p>
+          <h1>对准二维码，<br /><em>把文件留在本机。</em></h1>
+          <p class="lede">打开摄像头，读取发送端屏幕上的动态光码。还原、校验、保存，全程只在你的浏览器里完成。</p>
+
+          <button class="btn btn-primary btn-lg" id="start-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.5v-1A3 3 0 0 1 7.5 4.5h1M15.5 4.5h1a3 3 0 0 1 3 3v1M19.5 15.5v1a3 3 0 0 1-3 3h-1M8.5 19.5h-1a3 3 0 0 1-3-3v-1"/><circle cx="12" cy="12" r="3.4"/></svg>
+            <span>开始扫码</span>
+            <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+
+          <ul class="feature-list">
+            <li>
+              <span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.8 6v5.4c0 4.4 3 8 7.2 9.6 4.2-1.6 7.2-5.2 7.2-9.6V6L12 3Z"/><path d="m8.8 12.1 2.2 2.2 4.2-4.5"/></svg></span>
+              <span class="feature-copy"><strong>文件不经过服务器</strong><small>没有上传接口，画面与文件只留在设备上</small></span>
+            </li>
+            <li>
+              <span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 4.8 6.1v5.4c0 4.4 3 7.9 7.2 9.3 4.2-1.4 7.2-4.9 7.2-9.3V6.1L12 3.2Z"/><path d="M9 12.3h6M12 9.3v6"/></svg></span>
+              <span class="feature-copy"><strong>自动还原并校验</strong><small>喷泉码纠删还原，SHA-256 核对文件完整性</small></span>
+            </li>
+            <li>
+              <span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.8 5.4 13.4h5.5L9.7 21.2l8.9-11.3h-5.6L13 2.8Z"/></svg></span>
+              <span class="feature-copy"><strong>扫码即用，无需安装</strong><small>纯网页运行，动态二维码传输不受拍照方向影响</small></span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="panel-view view-scan" id="view-scan" hidden>
+          <div class="scan-head">
+            <p class="eyebrow"><span></span>LIVE TRANSFER <i>/</i> 光学接收中</p>
+            <span class="session-chip" id="session-chip" hidden>会话 <b id="session-id"></b></span>
+          </div>
+
+          <div class="scan-hero">
+            <div class="progress-ring" id="progress-ring" role="img" aria-label="还原进度">
+              <svg viewBox="0 0 160 160" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffcf87"/>
+                    <stop offset="100%" stop-color="#ff9d3c"/>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="80" cy="80" r="66"/>
+                <circle class="ring-value" id="ring-value" cx="80" cy="80" r="66"/>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-number"><span id="percent-value">0</span><small>%</small></span>
+                <span class="ring-caption">已还原</span>
+              </div>
+            </div>
+            <div class="scan-summary">
+              <div class="scan-live-row">
+                <span class="live-dot" id="live-dot"></span>
+                <span id="scan-status">相机待命</span>
+              </div>
+              <h2 id="scan-title">正在寻找光码</h2>
+              <p id="scan-sub">将动态二维码放入左侧取景框，保持画面稳定。</p>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <span class="stat-label">已还原数据块</span>
+              <span class="stat-value"><b id="stat-blocks">0</b><small id="stat-k">/ —</small></span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">有效帧</span>
+              <span class="stat-value"><b id="stat-frames">0</b><small>帧</small></span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">已用时</span>
+              <span class="stat-value"><b id="stat-time">00:00</b></span>
+            </div>
+          </div>
+
+          <div class="progress-note">
+            <span class="note-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5c4-8.5 12-8.5 16 0"/><path d="M7.5 17.2c2.8-4.9 6.2-4.9 9 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+            <span id="progress-note-text">数据块正在陆续抵达，进度会随还原实时增长。</span>
+          </div>
+
+          <div class="scan-actions">
+            <button class="btn btn-quiet" id="cancel-btn" type="button">停止并返回</button>
+          </div>
+          <p class="privacy-line"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>解码只发生在本机，文件不会上传。</p>
+        </div>
+
+        <div class="panel-view view-success" id="view-success" hidden>
+          <p class="eyebrow success-eyebrow"><span></span>TRANSFER COMPLETE <i>/</i> 接收完成</p>
+          <h2 class="success-title">文件已完整送达</h2>
+          <p class="success-sub">全部数据已还原，并通过 SHA-256 完整性校验。</p>
+
+          <div class="file-card">
+            <div class="file-icon">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5.5h16.2L37 14.3v25.2A3 3 0 0 1 34 42.5H12a3 3 0 0 1-3-3v-31a3 3 0 0 1 3-3Z"/><path d="M28 5.8V15h9"/><path d="M16 24h14M16 30h10"/></svg>
+            </div>
+            <div class="file-copy">
+              <div class="file-name" id="file-name">—</div>
+              <div class="file-facts"><span id="file-size">—</span><i></i><span id="file-type">—</span></div>
+            </div>
+          </div>
+
+          <div class="verify-box">
+            <span class="verify-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.6 5.8v5.6c0 4.6 3.1 8.4 7.4 9.8 4.3-1.4 7.4-5.2 7.4-9.8V5.8L12 2.8Z"/><path d="m8.4 12 2.4 2.4 4.7-5"/></svg></span>
+            <span class="verify-copy"><strong>完整性校验通过</strong><small>SHA-256 <code id="hash-text">—</code></small></span>
+            <span class="verify-tag">已验证</span>
+          </div>
+
+          <a class="btn btn-primary btn-lg btn-download" id="download-btn" href="#" download="received-file.bin" role="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.7M7.2 10.8 12 15.6l4.8-4.8M4.5 16.8v1.7a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.7"/></svg>
+            <span>保存文件</span>
+            <span class="download-size" id="download-size"></span>
+          </a>
+          <p class="download-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 3.5 19h17L12 3.5Z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="16.4" r=".9" fill="currentColor" stroke="none"/></svg>文件由你的浏览器直接生成。请确认来源可信后再打开。</p>
+
+          <div class="success-footer">
+            <button class="btn-link" id="again-btn" type="button">继续接收下一个文件 <span aria-hidden="true">→</span></button>
+            <span class="transfer-facts" id="transfer-facts"></span>
+          </div>
+        </div>
+
+        <div class="panel-view view-error" id="view-error" hidden>
+          <div class="error-symbol" aria-hidden="true">
+            <svg viewBox="0 0 56 56"><path d="M28 6.5 49 44.5H7L28 6.5Z"/><path d="M28 20v12"/><circle cx="28" cy="38.3" r="1.6" fill="currentColor" stroke="none"/></svg>
+          </div>
+          <p class="eyebrow error-eyebrow"><span></span>HEADS UP <i>/</i> 无法继续</p>
+          <h2 id="error-title">暂时无法打开摄像头</h2>
+          <p class="error-detail" id="error-detail"></p>
+          <div class="error-actions">
+            <button class="btn btn-primary" id="retry-btn" type="button">重试</button>
+            <button class="btn btn-quiet" id="error-back-btn" type="button">返回首页</button>
+          </div>
+          <p class="privacy-line"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>即使摄像头不可用，也不会上传任何内容。</p>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span><i class="footer-dot"></i>纯本地运行</span>
+    <span>不保存传输记录</span>
+    <span>无需账号</span>
+    <span class="footer-tail">兼容 DOT2 v2 · DOF2</span>
+  </footer>
+
+  <div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
+  <noscript><div class="noscript">此页面需要启用 JavaScript 才能在本地解码二维码。</div></noscript>
+</body>
+</html>
